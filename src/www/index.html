@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP服务器示例</title>
+  <style>
+    body {
+      font-family: "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 50px;
+    }
+    .header h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .header p {
+      font-size: 1.2em;
+      opacity: 0.9;
+    }
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 50px;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-10px);
+    }
+    .card h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 1.5em;
+    }
+    .card p {
+      color: #666;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .btn-login {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-top: 50px;
+    }
+    .feature {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 10px;
+      color: white;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .feature h4 {
+      margin-bottom: 10px;
+      font-size: 1.2em;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>欢迎使用HTTP服务器</h1>
+    <p>基于Java Socket API的完整HTTP服务器示例</p>
+  </div>
+
+  <div class="card-container">
+    <div class="card">
+      <h3>用户注册</h3>
+      <p>创建新的用户账户，享受完整的服务功能</p>
+      <a href="/register.html" class="btn">立即注册</a>
+    </div>
+
+    <div class="card">
+      <h3>用户登录</h3>
+      <p>已有账户？立即登录访问个人资料和功能</p>
+      <a href="/login.html" class="btn btn-login">立即登录</a>
+    </div>
+
+    <div class="card">
+      <h3>功能演示</h3>
+      <p>体验重定向、状态码、会话管理等HTTP功能</p>
+      <a href="/profile" class="btn">个人资料</a>
+      <a href="/redirect" class="btn" style="margin-left: 10px;">重定向测试</a>
+    </div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <h4>🚀 高性能</h4>
+      <p>基于Java Socket API构建，支持并发处理</p>
+    </div>
+    <div class="feature">
+      <h4>🔐 安全可靠</h4>
+      <p>完整的会话管理和用户认证</p>
+    </div>
+    <div class="feature">
+      <h4>📱 响应式设计</h4>
+      <p>适配各种设备屏幕尺寸</p>
+    </div>
+    <div class="feature">
+      <h4>⚡ 长连接支持</h4>
+      <p>HTTP Keep-Alive 连接复用</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
