@@ -24,7 +24,6 @@ public class HttpServer {
     private volatile boolean isRunning;
 
     private static final Map<String, String> MIME_TYPES = new HashMap<>();
-
     static {
         MIME_TYPES.put("html", "text/html; charset=UTF-8");
         MIME_TYPES.put("htm", "text/html; charset=UTF-8");
@@ -54,6 +53,9 @@ public class HttpServer {
             System.out.println("HTTP服务器已启动，监听端口: " + port);
             System.out.println("服务器根目录: " + new File(".").getAbsolutePath());
 
+            // 创建示例文件
+            createSampleFiles();
+
             while (isRunning) {
                 Socket clientSocket = serverSocket.accept();
                 clientSocket.setSoTimeout(5000);
@@ -76,6 +78,68 @@ public class HttpServer {
             System.out.println("HTTP服务器已停止");
         } catch (IOException e) {
             e.printStackTrace();
+        }
+    }
+
+    private void createSampleFiles() {
+        try {
+            // index.html
+            String indexHtml = """
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>HTTP Server Test</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 40px; }
+                            h1 { color: #333; }
+                            .test-form { margin: 20px 0; padding: 20px; background: #f5f5f5; border-radius: 5px; }
+                            input, textarea { margin: 5px; padding: 8px; width: 300px; }
+                            button { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 5px; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>HTTP Server Test Page</h1>
+                        <p>Server is running on port 8080</p>
+                        
+                        <div class="test-form">
+                            <h3>Test POST Form</h3>
+                            <form action="/submit" method="post">
+                                <div><label>Name: </label><input type="text" name="name" value="Test User"></div>
+                                <div><label>Email: </label><input type="email" name="email" value="test@example.com"></div>
+                                <div><label>Message: </label><textarea name="message">Test message</textarea></div>
+                                <button type="submit">Submit</button>
+                            </form>
+                        </div>
+                        
+                        <div class="test-form">
+                            <h3>Test Login API</h3>
+                            <form action="/api/login" method="post">
+                                <div><label>Username: </label><input type="text" name="username" value="admin"></div>
+                                <div><label>Password: </label><input type="password" name="password" value="123456"></div>
+                                <button type="submit">Login</button>
+                            </form>
+                        </div>
+                        
+                        <h3>Test Links:</h3>
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/redirect">301 Redirect</a></li>
+                            <li><a href="/temp-redirect">302 Redirect</a></li>
+                            <li><a href="/api/data">API Data (GET)</a></li>
+                            <li><a href="/error">500 Error</a></li>
+                            <li><a href="/test.bin">Binary File</a></li>
+                        </ul>
+                    </body>
+                    </html>
+                    """;
+            Files.writeString(Paths.get("index.html"), indexHtml);
+
+            // test.txt
+            Files.writeString(Paths.get("test.txt"), "This is a test text file.\n用于测试的文件。\n");
+
+            System.out.println("示例文件创建完成");
+        } catch (IOException e) {
+            System.err.println("创建示例文件失败: " + e.getMessage());
         }
     }
 
@@ -229,14 +293,34 @@ public class HttpServer {
                 return;
             }
 
-            if ("/".equals(path) || "".equals(path)) {
-                path = "/index.html";
+            if ("/api/data".equals(path)) {
+                String jsonResponse = "{\"status\":\"success\",\"message\":\"API响应成功\",\"data\":[1,2,3]}";
+                sendJsonResponse(output, jsonResponse, httpVersion);
+                return;
             }
 
-            // 添加更多示例端点
-            if ("/api/data".equals(path)) {
-                sendJsonResponse(output, "{\"status\":\"success\",\"message\":\"API响应成功\"}", httpVersion);
+            if ("/test.bin".equals(path)) {
+                byte[] binaryData = new byte[100];
+                for (int i = 0; i < binaryData.length; i++) {
+                    binaryData[i] = (byte) i;
+                }
+
+                PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8), false);
+                writer.print(httpVersion + " 200 OK\r\n");
+                writer.print("Date: " + formatHttpDate(System.currentTimeMillis()) + "\r\n");
+                writer.print("Content-Type: application/octet-stream\r\n");
+                writer.print("Content-Length: " + binaryData.length + "\r\n");
+                writer.print("Connection: close\r\n");
+                writer.print("\r\n");
+                writer.flush();
+
+                output.write(binaryData);
+                output.flush();
                 return;
+            }
+
+            if ("/".equals(path) || "".equals(path)) {
+                path = "/index.html";
             }
 
             Path root = Paths.get(".").toAbsolutePath().normalize();
@@ -295,53 +379,98 @@ public class HttpServer {
             if ("/submit".equals(path)) {
                 Map<String, String> params = parseFormData(body);
 
-                StringBuilder sb = new StringBuilder();
-                sb.append("<html><body><h1>表单提交成功</h1>");
-                sb.append("<p>收到的数据：</p>");
-                sb.append("<ul>");
-                for (Map.Entry<String, String> entry : params.entrySet()) {
-                    sb.append("<li>").append(escapeHtml(entry.getKey())).append(": ")
-                            .append(escapeHtml(entry.getValue())).append("</li>");
+                StringBuilder responseHtml = new StringBuilder();
+                responseHtml.append("<!DOCTYPE html>\n");
+                responseHtml.append("<html>\n");
+                responseHtml.append("<head>\n");
+                responseHtml.append("    <title>表单提交结果</title>\n");
+                responseHtml.append("    <style>\n");
+                responseHtml.append("        body { font-family: Arial, sans-serif; margin: 40px; }\n");
+                responseHtml.append("        h1 { color: #4CAF50; }\n");
+                responseHtml.append("        .result { background: #f9f9f9; padding: 20px; border-radius: 5px; margin: 20px 0; }\n");
+                responseHtml.append("        ul { list-style-type: none; padding: 0; }\n");
+                responseHtml.append("        li { padding: 8px 0; border-bottom: 1px solid #eee; }\n");
+                responseHtml.append("        a { color: #4CAF50; text-decoration: none; }\n");
+                responseHtml.append("        a:hover { text-decoration: underline; }\n");
+                responseHtml.append("    </style>\n");
+                responseHtml.append("</head>\n");
+                responseHtml.append("<body>\n");
+                responseHtml.append("    <h1>表单提交成功</h1>\n");
+                responseHtml.append("    <div class=\"result\">\n");
+                responseHtml.append("        <p>收到的数据：</p>\n");
+                responseHtml.append("        <ul>\n");
+
+                if (params.isEmpty()) {
+                    responseHtml.append("            <li>没有收到任何数据</li>\n");
+                } else {
+                    for (Map.Entry<String, String> entry : params.entrySet()) {
+                        String escapedKey = escapeHtml(entry.getKey());
+                        String escapedValue = escapeHtml(entry.getValue());
+                        responseHtml.append("            <li><strong>")
+                                .append(escapedKey)
+                                .append(":</strong> ")
+                                .append(escapedValue.isEmpty() ? "(空)" : escapedValue)
+                                .append("</li>\n");
+                    }
                 }
-                sb.append("</ul>");
-                sb.append("<a href='/'>返回首页</a>");
-                sb.append("</body></html>");
 
-                byte[] responseBytes = sb.toString().getBytes(StandardCharsets.UTF_8);
+                responseHtml.append("        </ul>\n");
+                responseHtml.append("    </div>\n");
+                responseHtml.append("    <p><a href='/'>返回首页</a></p>\n");
+                responseHtml.append("</body>\n");
+                responseHtml.append("</html>\n");
 
-                PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8), false);
-                writer.print(httpVersion + " 200 OK\r\n");
-                writer.print("Date: " + formatHttpDate(System.currentTimeMillis()) + "\r\n");
-                writer.print("Content-Type: text/html; charset=UTF-8\r\n");
-                writer.print("Content-Length: " + responseBytes.length + "\r\n");
-                writer.print("Connection: keep-alive\r\n");
-                writer.print("\r\n");
-                writer.flush();
+                sendHtmlResponse(output, responseHtml.toString(), httpVersion);
+                return;
+            }
 
-                output.write(responseBytes);
-                output.flush();
-            } else if ("/api/login".equals(path)) {
-                // 简单的登录API示例
+            if ("/api/login".equals(path)) {
                 Map<String, String> params = parseFormData(body);
                 String username = params.get("username");
                 String password = params.get("password");
 
                 String jsonResponse;
-                if ("admin".equals(username) && "123456".equals(password)) {
-                    jsonResponse = "{\"status\":\"success\",\"message\":\"登录成功\"}";
+                if (username != null && password != null &&
+                        username.equals("admin") && password.equals("123456")) {
+                    jsonResponse = "{\"status\":\"success\",\"message\":\"登录成功\",\"user\":{\"username\":\"admin\",\"role\":\"administrator\"}}";
                 } else {
-                    jsonResponse = "{\"status\":\"error\",\"message\":\"用户名或密码错误\"}";
+                    jsonResponse = "{\"status\":\"error\",\"message\":\"用户名或密码错误\",\"code\":401}";
                 }
 
                 sendJsonResponse(output, jsonResponse, httpVersion);
-            } else {
-                sendErrorResponse(output, 404, "Not Found");
+                return;
             }
+
+            sendErrorResponse(output, 404, "Not Found");
+        }
+
+        private void sendHtmlResponse(OutputStream output, String html, String httpVersion) throws IOException {
+            byte[] responseBytes = html.getBytes(StandardCharsets.UTF_8);
+
+            PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8), false);
+            writer.print(httpVersion + " 200 OK\r\n");
+            writer.print("Date: " + formatHttpDate(System.currentTimeMillis()) + "\r\n");
+            writer.print("Content-Type: text/html; charset=UTF-8\r\n");
+            writer.print("Content-Length: " + responseBytes.length + "\r\n");
+            writer.print("Connection: keep-alive\r\n");
+            writer.print("\r\n");
+            writer.flush();
+
+            output.write(responseBytes);
+            output.flush();
+        }
+
+        private String escapeJson(String input) {
+            if (input == null) return "";
+            return input.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
         }
 
         private void handleHeadRequest(OutputStream output, String path,
                                        Map<String, String> headers, String httpVersion) throws IOException {
-            // HEAD方法与GET相同，但不返回body
             if ("/".equals(path) || "".equals(path)) {
                 path = "/index.html";
             }
@@ -484,24 +613,16 @@ public class HttpServer {
             return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
                     .replace("\"", "&quot;").replace("'", "&#x27;");
         }
-
     }
+
     public static void main(String[] args) {
         try {
             int port = 8080;
             if (args.length > 0) {
                 port = Integer.parseInt(args[0]);
             }
-
             HttpServer server = new HttpServer(port);
-
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                System.out.println("\n正在关闭服务器...");
-                server.stop();
-            }));
-
             server.start();
-
         } catch (Exception e) {
             System.err.println("服务器启动失败: " + e.getMessage());
             e.printStackTrace();
