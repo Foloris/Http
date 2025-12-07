@@ -222,7 +222,6 @@ public class PostTest {
                     }
                 }
                 HttpResponse response = client.postForm("http://localhost:8080/submit", formData);
-
                 if (response.getStatusCode() == 200) {
                     System.out.println("✓");
                     passed++;
