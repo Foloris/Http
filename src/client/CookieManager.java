@@ -1,4 +1,4 @@
-package Client;
+package client;
 
 import java.util.HashMap;
 import java.util.Map;

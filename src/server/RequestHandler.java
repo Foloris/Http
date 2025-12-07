@@ -1,4 +1,4 @@
-package Server;
+package server;
 
 interface RequestHandler {
     boolean canHandle(HttpRequest request);

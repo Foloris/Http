@@ -1,9 +1,9 @@
-package Client;
+package client;
 
 import java.util.HashMap;
 import java.util.Map;
 
-class HttpResponse {
+public class HttpResponse {
     private int statusCode;
     private String statusMessage;
     private Map<String, String> headers;
