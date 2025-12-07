@@ -239,9 +239,8 @@ public class PostTest {
 
     private static void testApiPost() {
         System.out.println("\n3. 测试API接口:");
-
-        // 有效登录测试
-        System.out.print("  有效登录... ");
+        //有效登录测试
+        
         try {
             String data = "username=admin&password=123456";
             byte[] bodyBytes = data.getBytes(StandardCharsets.UTF_8);
@@ -262,7 +261,6 @@ public class PostTest {
         }
 
         // 无效登录测试
-        System.out.print("  无效登录... ");
         try {
             String data = "username=wrong&password=wrong";
             byte[] bodyBytes = data.getBytes(StandardCharsets.UTF_8);
