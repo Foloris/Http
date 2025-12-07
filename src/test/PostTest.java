@@ -221,8 +221,6 @@ public class PostTest {
                         formData.put(key, value);
                     }
                 }
-
-                // 使用HttpClient的postForm方法
                 HttpResponse response = client.postForm("http://localhost:8080/submit", formData);
 
                 if (response.getStatusCode() == 200) {
